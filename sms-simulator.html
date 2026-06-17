@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Messages</title>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+html, body {
+  height: 100%;
+  background: #f0f4f9;
+  font-family: 'Roboto', sans-serif;
+  overflow: hidden;
+}
+
+/* ====== APP SHELL ====== */
+#app {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+/* ====== CONV LIST VIEW ====== */
+#conv-list-view {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  background: #f0f4f9;
+}
+
+.app-top-bar {
+  background: #f0f4f9;
+  padding: 12px 16px 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.app-logo {
+  font-family: 'Google Sans', sans-serif;
+  font-size: 1.25rem;
+  font-weight: 400;
+  color: #1a1a1a;
+}
+.app-logo .g  { color: #4285f4; }
+.app-logo .o1 { color: #ea4335; }
+.app-logo .o2 { color: #fbbc05; }
+.app-logo .g2 { color: #4285f4; }
+.app-logo .l  { color: #34a853; }
+.app-logo .e  { color: #ea4335; }
+
+.top-icons { display: flex; align-items: center; gap: 12px; }
+
+.icon-btn {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+}
+.icon-btn:active { background: rgba(0,0,0,.08); }
+
+.account-circle {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #4285f4, #34a853);
+  border: 2px solid #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.85rem; font-weight: 700; color: #fff;
+  cursor: pointer;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.account-circle img {
+  width: 100%; height: 100%; object-fit: cover;
+}
+
+.search-wrap { padding: 4px 16px 10px; flex-shrink: 0; }
+
+.search-bar {
+  background: #fff;
+  border-radius: 28px;
+  padding: 11px 16px;
+  display: flex; align-items: center; gap: 10px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.12);
+}
+.search-bar span { font-size: 0.92rem; color: #5f6368; font-family: 'Google Sans', sans-serif; }
+
+.conv-scroll {
+  flex: 1;
+  overflow-y: auto;
+  background: #fff;
+  border-radius: 28px 28px 0 0;
+}
+.conv-scroll::-webkit-scrollbar { display: none; }
+
+.conv-item {
+  display: flex; align-items: center; gap: 14px;
+  padding: 12px 20px;
+  cursor: pointer;
+  position: relative;
+  border-bottom: 1px solid #f1f3f4;
+}
+.conv-item:active { background: #e8f0fe; }
+
+.avatar {
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.2rem; font-weight: 500; color: #fff;
+  flex-shrink: 0;
+  font-family: 'Google Sans', sans-serif;
+  position: relative;
+}
+
+.msg-badge {
+  position: absolute; bottom: -2px; right: -2px;
+  width: 18px; height: 18px;
+  background: #1a73e8; border-radius: 50%; border: 2px solid #fff;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.conv-body { flex: 1; min-width: 0; }
+
+.conv-name-row {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 3px;
+}
+
+.conv-name {
+  font-size: 0.95rem; font-weight: 500; color: #202124;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  max-width: 210px;
+  font-family: 'Google Sans', sans-serif;
+}
+.conv-name.bold { font-weight: 700; }
+
+.conv-time { font-size: 0.75rem; color: #5f6368; flex-shrink: 0; }
+
+.conv-preview {
+  font-size: 0.82rem; color: #5f6368;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  display: flex; align-items: center; gap: 4px;
+}
+.conv-preview.bold { color: #202124; font-weight: 500; }
+
+.unread-dot {
+  width: 10px; height: 10px;
+  background: #1a73e8; border-radius: 50%; flex-shrink: 0;
+}
+
+/* FABs */
+.fab-wrap {
+  position: absolute; right: 16px; bottom: 16px;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+}
+
+.admin-fab {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: #d32f2f;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,.3);
+  cursor: pointer;
+}
+.admin-fab:active { background: #b71c1c; }
+
+.gemini-fab {
+  width: 48px; height: 48px; border-radius: 50%;
+  background: #e8eaf6;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,.15);
+  cursor: pointer;
+}
+
+.main-fab {
+  width: 56px; height: 56px; border-radius: 16px;
+  background: #d3e3fd;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 12px rgba(0,0,0,.2);
+  cursor: pointer;
+}
+
+/* ====== CHAT VIEW ====== */
+#chat-view {
+  display: none;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  background: #f0f4f9;
+}
+
+.chat-top-bar {
+  background: #f0f4f9;
+  padding: 8px 8px 6px;
+  display: flex; align-items: center; gap: 6px;
+  flex-shrink: 0;
+}
+
+.back-btn {
+  width: 44px; height: 44px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; flex-shrink: 0;
+}
+.back-btn:active { background: rgba(0,0,0,.08); }
+
+.chat-avatar {
+  width: 40px; height: 40px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1rem; font-weight: 500; color: #fff;
+  flex-shrink: 0; font-family: 'Google Sans', sans-serif;
+}
+
+.chat-title-col { flex: 1; min-width: 0; }
+
+.chat-title {
+  font-size: 1rem; font-weight: 500; color: #202124;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-family: 'Google Sans', sans-serif;
+}
+
+.chat-subtitle { font-size: 0.72rem; color: #5f6368; }
+
+.chat-actions { display: flex; }
+
+.messages-area {
+  flex: 1; overflow-y: auto;
+  padding: 8px 12px 12px;
+  display: flex; flex-direction: column;
+  background: #f0f4f9;
+}
+.messages-area::-webkit-scrollbar { display: none; }
+
+.date-label {
+  text-align: center; font-size: 0.72rem; color: #5f6368;
+  margin: 10px 0 6px;
+}
+
+.bubble-group { display: flex; flex-direction: column; margin-bottom: 2px; }
+.bubble-group.out { align-items: flex-end; }
+.bubble-group.in  { align-items: flex-start; }
+
+.bubble {
+  max-width: 80%;
+  padding: 10px 14px;
+  font-size: 0.9rem; line-height: 1.45;
+  word-break: break-word; white-space: pre-wrap;
+}
+
+.bubble.in {
+  background: #fff; color: #202124;
+  border-radius: 18px 18px 18px 4px;
+  box-shadow: 0 1px 2px rgba(0,0,0,.1);
+}
+
+.bubble.out {
+  background: #d3e3fd; color: #001d35;
+  border-radius: 18px 18px 4px 18px;
+}
+
+.sent-row {
+  display: flex; align-items: center; gap: 3px;
+  margin-top: 2px; padding-right: 2px;
+}
+
+.sent-label { font-size: 0.67rem; color: #5f6368; }
+
+.chat-input-bar {
+  background: #f0f4f9;
+  padding: 8px 12px 12px;
+  display: flex; align-items: flex-end; gap: 8px;
+  flex-shrink: 0;
+}
+
+.input-box {
+  flex: 1; background: #fff; border-radius: 24px;
+  padding: 10px 14px;
+  display: flex; align-items: center; gap: 8px;
+  box-shadow: 0 1px 2px rgba(0,0,0,.1);
+}
+
+.input-placeholder { flex: 1; font-size: 0.88rem; color: #80868b; }
+
+.send-btn {
+  width: 44px; height: 44px; border-radius: 50%;
+  background: #1a73e8;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+/* ====== ADMIN ====== */
+#admin-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.92);
+  z-index: 1000;
+  display: flex; align-items: flex-start; justify-content: center;
+  overflow-y: auto;
+  padding: 16px;
+}
+
+.admin-box {
+  background: #0f172a;
+  border: 1px solid #1e293b;
+  border-radius: 20px;
+  padding: 24px;
+  width: 100%; max-width: 560px;
+  color: #e2e8f0;
+  margin: auto;
+}
+
+.admin-title { font-size: 1.2rem; font-weight: 700; color: #f8fafc; margin-bottom: 2px; }
+.admin-sub { font-size: 0.78rem; color: #64748b; margin-bottom: 22px; }
+
+.field-group { margin-bottom: 13px; }
+
+.field-group label {
+  display: block; font-size: 0.7rem; font-weight: 600;
+  color: #94a3b8; text-transform: uppercase; letter-spacing: .06em;
+  margin-bottom: 5px;
+}
+
+.field-group input,
+.field-group textarea,
+.field-group select {
+  width: 100%; background: #1e293b; border: 1px solid #334155;
+  border-radius: 8px; color: #f1f5f9; padding: 9px 12px;
+  font-size: 0.88rem; font-family: inherit; outline: none;
+  transition: border-color .2s;
+  -webkit-appearance: none;
+}
+.field-group input:focus,
+.field-group textarea:focus,
+.field-group select:focus { border-color: #3b82f6; }
+.field-group textarea { resize: vertical; min-height: 70px; }
+
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.hint { font-size: 0.68rem; color: #475569; margin-top: 3px; }
+
+.btn {
+  padding: 10px 18px; border-radius: 10px;
+  font-size: 0.88rem; font-weight: 600;
+  cursor: pointer; border: none; font-family: inherit;
+  transition: all .15s;
+}
+.btn-blue { background: #3b82f6; color: #fff; }
+.btn-blue:active { background: #2563eb; }
+.btn-green { background: #16a34a; color: #fff; }
+.btn-green:active { background: #15803d; }
+.btn-red { background: #dc2626; color: #fff; font-size: 0.75rem; padding: 6px 11px; border-radius: 7px; }
+.btn-red:active { background: #b91c1c; }
+
+.admin-actions { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+
+hr.div { border: none; border-top: 1px solid #1e293b; margin: 20px 0; }
+
+.sec-label {
+  font-size: 0.7rem; font-weight: 600; color: #64748b;
+  text-transform: uppercase; letter-spacing: .07em; margin-bottom: 10px;
+}
+
+.msg-list-admin { display: flex; flex-direction: column; gap: 7px; }
+
+.msg-admin-item {
+  background: #1e293b; border-radius: 8px; padding: 9px 12px;
+  display: flex; gap: 10px; align-items: flex-start;
+  border-left: 3px solid transparent;
+}
+.msg-admin-item.in  { border-left-color: #3b82f6; }
+.msg-admin-item.out { border-left-color: #22c55e; }
+
+.msg-admin-meta { flex: 1; min-width: 0; }
+
+.msg-admin-hdr {
+  display: flex; gap: 7px; align-items: center;
+  margin-bottom: 3px; flex-wrap: wrap;
+}
+
+.msg-admin-sender { font-size: 0.78rem; font-weight: 600; color: #94a3b8; }
+.msg-admin-time   { font-size: 0.7rem; color: #475569; }
+
+.badge { font-size: 0.62rem; padding: 1px 6px; border-radius: 4px; font-weight: 600; }
+.badge-in  { background: #1d4ed8; color: #bfdbfe; }
+.badge-out { background: #15803d; color: #bbf7d0; }
+
+.msg-admin-text { font-size: 0.8rem; color: #cbd5e1; white-space: pre-wrap; word-break: break-word; }
+
+.empty-hint { color: #475569; font-size: 0.8rem; text-align: center; padding: 24px; }
+
+/* Avatar palette */
+.av0{background:#c62828}.av1{background:#e65100}.av2{background:#558b2f}
+.av3{background:#00695c}.av4{background:#1565c0}.av5{background:#6a1b9a}
+.av6{background:#ad1457}.av7{background:#37474f}.av8{background:#4e342e}
+.av9{background:#0277bd}
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ====== CONV LIST ====== -->
+  <div id="conv-list-view">
+    <div class="app-top-bar">
+      <div class="app-logo" id="logo-btn" oncontextmenu="openAdmin();return false;">
+        <span class="g">G</span><span class="o1">o</span><span class="o2">o</span><span class="g2">g</span><span class="l">l</span><span class="e">e</span> Messages
+      </div>
+      <div class="top-icons">
+        <div class="icon-btn">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="#5f6368">
+            <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+          </svg>
+        </div>
+        <div class="account-circle" onclick="goProfileUrl()" id="account-circle">K</div>
+        <input type="file" id="profile-upload" accept="image/*" style="display:none" onchange="setProfilePic(this)">
+      </div>
+    </div>
+
+    <div class="search-wrap">
+      <div class="search-bar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="#5f6368">
+          <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+        </svg>
+        <span>Keresés az üzenetekben</span>
+      </div>
+    </div>
+
+    <div class="conv-scroll">
+      <div id="conv-list"></div>
+    </div>
+
+    <div class="fab-wrap">
+      <div class="admin-fab" onclick="openAdmin()" title="Admin">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff">
+          <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+        </svg>
+      </div>
+      <div class="gemini-fab">
+        <svg width="22" height="22" viewBox="0 0 24 24">
+          <defs>
+            <linearGradient id="ggrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:#4285f4"/>
+              <stop offset="100%" style="stop-color:#9c27b0"/>
+            </linearGradient>
+          </defs>
+          <path d="M12 2L9.5 9.5 2 12l7.5 2.5L12 22l2.5-7.5L22 12l-7.5-2.5z" fill="url(#ggrad)"/>
+        </svg>
+      </div>
+      <div class="main-fab">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="#001d35">
+          <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== CHAT VIEW ====== -->
+  <div id="chat-view">
+    <div class="chat-top-bar">
+      <div class="back-btn" onclick="showList()">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="#202124">
+          <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
+        </svg>
+      </div>
+      <div class="chat-avatar" id="chat-avatar"></div>
+      <div class="chat-title-col">
+        <div class="chat-title" id="chat-title"></div>
+        <div class="chat-subtitle">Üzenet</div>
+      </div>
+      <div class="chat-actions">
+        <div class="icon-btn">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="#5f6368">
+            <path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+          </svg>
+        </div>
+        <div class="icon-btn">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="#5f6368">
+            <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="messages-area" id="messages-area"></div>
+
+    <div class="chat-input-bar">
+      <div class="input-box">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#5f6368">
+          <path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm4.24 16L12 15.45 7.77 18l1.12-4.81-3.73-3.23 4.92-.42L12 5l1.92 4.53 4.92.42-3.73 3.23L16.23 18z"/>
+        </svg>
+        <span class="input-placeholder">SMS üzenet</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#5f6368">
+          <path d="M21 6.5C21 5.12 19.88 4 18.5 4h-13C4.12 4 3 5.12 3 6.5v13C3 20.88 4.12 22 5.5 22h13c1.38 0 2.5-1.12 2.5-2.5v-13zm-4 6.5H13v4h-2v-4H7v-2h4V7h2v4h4v2z"/>
+        </svg>
+      </div>
+      <div class="send-btn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="#fff">
+          <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ====== WEBVIEW OVERLAY ====== -->
+<div id="webview-overlay" style="display:none;position:fixed;inset:0;z-index:900;flex-direction:column;background:#000;">
+  <div style="background:#1c1c1e;padding:10px 14px;display:flex;align-items:center;gap:12px;flex-shrink:0;">
+    <div onclick="closeWebview()" style="color:#2196f3;font-size:0.95rem;cursor:pointer;display:flex;align-items:center;gap:4px;">
+      <svg width="10" height="16" viewBox="0 0 10 16" fill="#2196f3"><path d="M8.5 1L1.5 8l7 7" stroke="#2196f3" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Vissza
+    </div>
+    <div id="webview-title" style="flex:1;font-size:0.82rem;color:#aaa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+  </div>
+  <iframe id="webview-frame" src="" style="flex:1;border:none;width:100%;background:#fff;"></iframe>
+</div>
+
+<!-- ====== ADMIN OVERLAY ====== -->
+<div id="admin-overlay" style="display:none;">
+  <div class="admin-box">
+    <div class="admin-title">⚙️ Admin panel</div>
+    <div class="admin-sub">Üzenetek szerkesztése a szabadulószobához</div>
+
+    <div class="field-group">
+      <label>Profilkép gomb — megnyitandó oldal URL-je</label>
+      <input type="url" id="a-profile-url" placeholder="pl. https://example.com">
+      <div class="hint">A jobb felső profilkör erre az oldalra visz koppintáskor</div>
+    </div>
+
+    <hr class="div" style="margin:14px 0;">
+
+    <div class="field-group">
+      <label>Kontakt neve / telefonszáma</label>
+      <input type="text" id="a-sender" placeholder="pl. Anya, 06 30 237 8008">
+    </div>
+
+    <div class="field-row">
+      <div class="field-group">
+        <label>Irány</label>
+        <select id="a-dir">
+          <option value="in">📩 Bejövő</option>
+          <option value="out">📤 Kimenő</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label>Időbélyeg</label>
+        <input type="text" id="a-time" placeholder="pl. 11:22">
+        <div class="hint">Üres = aktuális idő</div>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label>Üzenet szövege</label>
+      <textarea id="a-text" placeholder="SMS szövege..."></textarea>
+    </div>
+
+    <div class="admin-actions">
+      <button class="btn btn-blue" onclick="addMessage()">➕ Hozzáadás</button>
+      <button class="btn btn-green" onclick="closeAdmin()">✓ Kész</button>
+    </div>
+
+    <hr class="div">
+
+    <div class="sec-label">Üzenetek (<span id="msg-count">0</span> db)</div>
+    <div class="msg-list-admin" id="msg-list-admin">
+      <div class="empty-hint">Még nincs üzenet.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+let messages = JSON.parse(localStorage.getItem('sms_sim_v3') || '[]');
+
+function save() { localStorage.setItem('sms_sim_v3', JSON.stringify(messages)); }
+
+const AV = ['av0','av1','av2','av3','av4','av5','av6','av7','av8','av9'];
+function avColor(n) {
+  let h = 0; for (const c of n) h = (h*31 + c.charCodeAt(0)) % AV.length;
+  return AV[h];
+}
+function initials(n) {
+  if (/^[\d\s+\-()]+$/.test(n)) return '📞';
+  const p = n.trim().split(/\s+/);
+  return p.length >= 2 ? (p[0][0]+p[p.length-1][0]).toUpperCase() : n[0].toUpperCase();
+}
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function nowTime() {
+  const n = new Date();
+  return String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
+}
+function isPhone(n) { return /^[\d\s+\-()]+$/.test(n); }
+
+// ---- ADMIN ----
+function goProfileUrl() {
+  const url = localStorage.getItem('sms_profile_url');
+  if (!url) return;
+  document.getElementById('webview-frame').src = url;
+  document.getElementById('webview-title').textContent = url;
+  document.getElementById('webview-overlay').style.display = 'flex';
+}
+
+function closeWebview() {
+  document.getElementById('webview-overlay').style.display = 'none';
+  document.getElementById('webview-frame').src = '';
+}
+
+function openAdmin() {
+  renderAdminList();
+  const savedUrl = localStorage.getItem('sms_profile_url') || '';
+  document.getElementById('a-profile-url').value = savedUrl;
+  document.getElementById('admin-overlay').style.display = 'flex';
+}
+
+function closeAdmin() {
+  const url = document.getElementById('a-profile-url').value.trim();
+  if (url) localStorage.setItem('sms_profile_url', url);
+  else localStorage.removeItem('sms_profile_url');
+  document.getElementById('admin-overlay').style.display = 'none';
+  showList();
+}
+
+function addMessage() {
+  const sender = document.getElementById('a-sender').value.trim();
+  const dir    = document.getElementById('a-dir').value;
+  const text   = document.getElementById('a-text').value.trim();
+  const time   = document.getElementById('a-time').value.trim() || nowTime();
+  if (!sender) { alert('Add meg a kontakt nevét!'); return; }
+  if (!text)   { alert('Írd be az üzenet szövegét!'); return; }
+  messages.push({ id: Date.now()+Math.random(), sender, dir, text, time });
+  save();
+  document.getElementById('a-text').value = '';
+  document.getElementById('a-time').value = '';
+  renderAdminList();
+}
+
+function deleteMsg(id) {
+  messages = messages.filter(m => m.id !== id);
+  save(); renderAdminList();
+}
+
+function renderAdminList() {
+  const el = document.getElementById('msg-list-admin');
+  document.getElementById('msg-count').textContent = messages.length;
+  if (!messages.length) { el.innerHTML = '<div class="empty-hint">Még nincs üzenet.</div>'; return; }
+  el.innerHTML = messages.map(m => `
+    <div class="msg-admin-item ${m.dir}">
+      <div class="msg-admin-meta">
+        <div class="msg-admin-hdr">
+          <span class="msg-admin-sender">${esc(m.sender)}</span>
+          <span class="badge ${m.dir==='in'?'badge-in':'badge-out'}">${m.dir==='in'?'BE':'KI'}</span>
+          <span class="msg-admin-time">${esc(m.time)}</span>
+        </div>
+        <div class="msg-admin-text">${esc(m.text)}</div>
+      </div>
+      <button class="btn btn-red" onclick="deleteMsg(${m.id})">✕</button>
+    </div>
+  `).join('');
+}
+
+// ---- CONV LIST ----
+function getConvs() {
+  const map = new Map();
+  for (const m of messages) {
+    if (!map.has(m.sender)) map.set(m.sender, []);
+    map.get(m.sender).push(m);
+  }
+  return [...map.entries()].sort((a,b) => {
+    const la = a[1][a[1].length-1].time;
+    const lb = b[1][b[1].length-1].time;
+    return lb.localeCompare(la);
+  });
+}
+
+function renderConvList() {
+  const convs = getConvs();
+  const el = document.getElementById('conv-list');
+  if (!convs.length) {
+    el.innerHTML = '<div class="empty-hint" style="padding:40px 20px;color:#5f6368;">Nincs üzenet</div>';
+    return;
+  }
+  el.innerHTML = convs.map(([name, msgs]) => {
+    const last = msgs[msgs.length-1];
+    const hasUnread = msgs.some(m => m.dir==='in');
+    const ini = initials(name);
+    const cls = avColor(name);
+    const phone = isPhone(name);
+
+    let prevHtml = '';
+    if (last.dir === 'out') {
+      prevHtml = `<svg width="13" height="9" viewBox="0 0 18 12" fill="none" style="flex-shrink:0"><path d="M1 6l4 4L13 1" stroke="#1a73e8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 6l4 4L17 1" stroke="#1a73e8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Ön: ${esc(last.text.substring(0,40))}${last.text.length>40?'…':''}`;
+    } else {
+      prevHtml = esc(last.text.substring(0,48))+(last.text.length>48?'…':'');
+    }
+
+    const avatarInner = phone
+      ? `<svg width="24" height="24" viewBox="0 0 24 24" fill="rgba(255,255,255,0.85)"><path d="M20 15.5c-1.25 0-2.45-.2-3.57-.57a1.02 1.02 0 0 0-1.02.24l-2.2 2.2c-2.83-1.44-5.15-3.75-6.59-6.59l2.2-2.21c.28-.26.36-.65.25-1A11.4 11.4 0 0 1 8.5 4c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1 0 9.39 7.61 17 17 17 .55 0 1-.45 1-1v-3.5c0-.55-.45-1-1-1z"/></svg>`
+      : ini;
+
+    return `
+      <div class="conv-item" data-name="${esc(name)}" onclick="openChat(this.dataset.name)">
+        <div class="avatar ${cls}">
+          ${avatarInner}
+          <div class="msg-badge">
+            <svg width="9" height="9" viewBox="0 0 24 24" fill="#fff">
+              <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/>
+            </svg>
+          </div>
+        </div>
+        <div class="conv-body">
+          <div class="conv-name-row">
+            <span class="conv-name">${esc(name)}</span>
+            <span class="conv-time">${esc(last.time)}</span>
+          </div>
+          <div class="conv-preview">${prevHtml}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ---- CHAT ----
+function openChat(name) {
+  const msgs = messages.filter(m => m.sender === name);
+  document.getElementById('chat-title').textContent = name;
+  const av = document.getElementById('chat-avatar');
+  av.className = 'chat-avatar ' + avColor(name);
+  av.innerHTML = isPhone(name)
+    ? `<svg width="20" height="20" viewBox="0 0 24 24" fill="rgba(255,255,255,0.9)"><path d="M20 15.5c-1.25 0-2.45-.2-3.57-.57a1.02 1.02 0 0 0-1.02.24l-2.2 2.2c-2.83-1.44-5.15-3.75-6.59-6.59l2.2-2.21c.28-.26.36-.65.25-1A11.4 11.4 0 0 1 8.5 4c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1 0 9.39 7.61 17 17 17 .55 0 1-.45 1-1v-3.5c0-.55-.45-1-1-1z"/></svg>`
+    : initials(name);
+
+  const area = document.getElementById('messages-area');
+  let html = '';
+  let lastTime = null;
+  for (const m of msgs) {
+    if (m.time !== lastTime) {
+      html += `<div class="date-label">${esc(m.time)}</div>`;
+      lastTime = m.time;
+    }
+    if (m.dir === 'in') {
+      html += `<div class="bubble-group in"><div class="bubble in">${esc(m.text).replace(/\n/g,'<br>')}</div></div>`;
+    } else {
+      html += `
+        <div class="bubble-group out">
+          <div class="bubble out">${esc(m.text).replace(/\n/g,'<br>')}</div>
+          <div class="sent-row">
+            <svg width="13" height="9" viewBox="0 0 18 12" fill="none"><path d="M1 6l4 4L13 1" stroke="#1a73e8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 6l4 4L17 1" stroke="#1a73e8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="sent-label">Kézbesítve</span>
+          </div>
+        </div>`;
+    }
+  }
+  area.innerHTML = html;
+  setTimeout(() => { area.scrollTop = area.scrollHeight; }, 30);
+
+  document.getElementById('conv-list-view').style.display = 'none';
+  document.getElementById('chat-view').style.display = 'flex';
+}
+
+function showList() {
+  document.getElementById('chat-view').style.display = 'none';
+  document.getElementById('conv-list-view').style.display = 'flex';
+  renderConvList();
+}
+
+function setProfilePic(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const data = e.target.result;
+    localStorage.setItem('sms_profile_pic', data);
+    applyProfilePic(data);
+  };
+  reader.readAsDataURL(file);
+}
+
+function applyProfilePic(data) {
+  const el = document.getElementById('account-circle');
+  el.innerHTML = `<img src="${data}" alt="profil">`;
+}
+
+// Long press on logo = admin
+let pressTimer = null;
+const logoBtn = document.getElementById('logo-btn');
+logoBtn.addEventListener('touchstart', () => {
+  pressTimer = setTimeout(openAdmin, 800);
+});
+logoBtn.addEventListener('touchend', () => clearTimeout(pressTimer));
+logoBtn.addEventListener('touchmove', () => clearTimeout(pressTimer));
+
+// ---- INIT ----
+const savedPic = localStorage.getItem('sms_profile_pic');
+if (savedPic) applyProfilePic(savedPic);
+renderConvList();
+</script>
+</body>
+</html>
